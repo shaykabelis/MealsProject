@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>My Meals</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- AJAX קודם -->
+    <script src="../Scripts/ajaxCalls.js"></script>
+
+    <!-- בקשות לשרת -->
+    <script src="../Scripts/RequestFromServer.js"></script>
+
+    <!-- רינדור ה-MyMeals -->
+    <script src="../Scripts/RenderMyMeals.js"></script>
+
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef1f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #messageArea {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            display: none;
+            text-align: center;
+            font-weight: bold;
+        }
+
+            #messageArea.error {
+                background: #ffdddd;
+                border: 1px solid #ffaaaa;
+                color: #a30000;
+            }
+
+            #messageArea.success {
+                background: #ddffdd;
+                border: 1px solid #aaffaa;
+                color: #006600;
+            }
+
+        #mealsearch {
+            width: 250px;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        #MymealsContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .meal-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+            .meal-card img {
+                width: 100%;
+                border-radius: 10px;
+                margin-bottom: 10px;
+            }
+
+            .meal-card button {
+                width: 100%;
+                padding: 10px;
+                background: #ff4d4d;
+                border: none;
+                color: white;
+                font-weight: bold;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+                .meal-card button:hover {
+                    background: #d90000;
+                }
+    </style>
+</head>
+
+
+<body>
+
+    <h1>My Meals</h1>
+
+    <input type="text" id="mealsearch" placeholder="Search by name...">
+    <button id="searchBtn">Search</button>
+    <hr>
+
+    <div id="messageArea"></div>
+    <div id="MymealsContainer"></div>
+
+
+    <script>
+        $(document).ready(function () {
+
+            // ברגע שהדף נטען → מושך את כל הארוחות מהשרת
+            PullListFromServer();
+
+            // חיפוש בלחיצה
+            $("#searchBtn").click(FindMeal);
+
+            // חיפוש בזמן הקלדה
+            $("#mealsearch").on("input", FindMeal);
+
+            // מחיקה ע"י Delegation → כפתור Delete דינמי
+            $("#MymealsContainer").on("click", ".delete-meal-btn", function () {
+                const id = $(this).data("id");
+
+                if (confirm("למחוק ארוחה #" + id + "?")) {
+                    DeleteFromServer(id);
+
+                    // מחיקה מיידית מהמסך
+                    myMealsList = myMealsList.filter(m => m.id != id);
+                    renderMyMeals(myMealsList);
+                    showMessage("Meal deleted successfully!");
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>
